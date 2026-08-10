@@ -1,0 +1,509 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-fade-in" style="display: flex; flex-direction: column; height: calc(100vh - 120px); max-width: 900px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.75px; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="bot" style="color: var(--accent-primary); width: 28px; height: 28px;"></i>
+            <span>{% if current_lang == 'te' %}ఏఐ ఆర్థిక సహాయకుడు{% else %}WealthFlow Strategist{% endif %}</span>
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            {% if current_lang == 'te' %}మీ నికర నిధులు, పొదుపు లక్ష్యాలు మరియు బడ్జెట్‌ను ఏఐతో ఆడిట్ చేసుకోండి.{% else %}Ask WealthFlow AI to audit your ledger, budget limits, or saving opportunities.{% endif %}
+        </p>
+    </div>
+
+    <div class="card" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 24px; border: 1px solid var(--card-border); background: var(--card-bg);">
+        <!-- Message Feed -->
+        <div id="chatMessages" style="flex: 1; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- System Welcome Message -->
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(59, 130, 246, 0.15);">
+                    <i data-lucide="bot" style="width: 16px; height: 16px;"></i>
+                </div>
+                <div class="chat-bubble bot" style="border-radius: 12px; padding: 1rem 1.25rem; font-weight: 500; font-size: 0.95rem; line-height: 1.6; max-width: 80%;">
+                    {% if current_lang == 'te' %}
+                        నమస్కారం! నేను మీ ఏఐ ఆర్థిక సహాయకుడిని. నేను మీ బడ్జెట్ మరియు లావాదేవీల వివరాలను విశ్లేషించాను. నేడు నేను మీకు ఎలా సహాయపడగలను?
+                    {% else %}
+                        Hello! I am your personal financial assistant. I have reviewed your balance sheet, budgets, and transaction history. How can I help you optimize your wealth today?
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Persistent Chat History -->
+            {% if chat_history %}
+                {% for msg in chat_history %}
+                <div id="msg-wrapper-{{ msg.id }}" style="display: flex; gap: 1rem; align-items: flex-start; {% if msg.sender == 'user' %}justify-content: flex-end;{% endif %} position: relative;" class="message-wrapper">
+                    {% if msg.sender == 'bot' %}
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(59, 130, 246, 0.15);">
+                        <i data-lucide="bot" style="width: 16px; height: 16px;"></i>
+                    </div>
+                    {% endif %}
+
+                    <div style="display: flex; flex-direction: column; max-width: 80%; {% if msg.sender == 'user' %}align-items: flex-end;{% endif %}">
+                        <div class="chat-bubble {{ msg.sender }}" style="border-radius: 12px; padding: 1rem 1.25rem; font-weight: 500; font-size: 0.95rem; line-height: 1.6; position: relative;">
+                            <span id="msg-text-{{ msg.id }}">{{ msg.message | replace('\n', '<br>') | safe }}</span>
+                            {% if msg.is_edited %}
+                            <small style="display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem; text-align: right;">(edited)</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Edit/Delete Action Controls for User Messages -->
+                        {% if msg.sender == 'user' %}
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem;" class="msg-actions">
+                            <button onclick="enableEditMode('{{ msg.id }}')" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem;" title="Edit message">
+                                <i data-lucide="edit-3" style="width: 12px; height: 12px;"></i> {% if current_lang == 'te' %}సవరించు{% else %}Edit{% endif %}
+                            </button>
+                            <button onclick="deleteMessage('{{ msg.id }}')" style="background: none; border: none; color: var(--accent-rose); cursor: pointer; display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem;" title="Delete message">
+                                <i data-lucide="trash-2" style="width: 12px; height: 12px;"></i> {% if current_lang == 'te' %}తొలగించు{% else %}Delete{% endif %}
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if msg.sender == 'user' %}
+                    <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(139, 92, 246, 0.1); color: var(--accent-purple); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(139, 92, 246, 0.15);">
+                        <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Suggestions Drawer -->
+        <div style="padding: 1rem 2rem; border-top: 1px solid var(--card-border); display: flex; gap: 0.6rem; overflow-x: auto; white-space: nowrap; class='no-print';">
+            {% if current_lang == 'te' %}
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; width: auto; font-size: 0.82rem; border-radius: 20px; font-weight: 600;" onclick="sendPrompt('నేను అత్యధికంగా ఎక్కడ ఖర్చు చేశాను?')">🔍 అత్యధిక ఖర్చులు</button>
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; width: auto; font-size: 0.82rem; border-radius: 20px; font-weight: 600;" onclick="sendPrompt('నేను డబ్బు ఎలా పొదుపు చేయగలను?')">💰 పొదుపు చిట్కాలు</button>
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; width: auto; font-size: 0.82rem; border-radius: 20px; font-weight: 600;" onclick="sendPrompt('నేను ఈ వస్తువును కొనగలనా? సహాయం చేయండి.')">🛍️ కొనుగోలు సహాయం</button>
+            {% else %}
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; width: auto; font-size: 0.82rem; border-radius: 20px; font-weight: 600;" onclick="sendPrompt('Where did I spend the most money?')">🔍 Top Spending</button>
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; width: auto; font-size: 0.82rem; border-radius: 20px; font-weight: 600;" onclick="sendPrompt('How can I save money?')">💰 Savings Tips</button>
+            <button class="btn btn-secondary" style="padding: 0.5rem 1rem; width: auto; font-size: 0.82rem; border-radius: 20px; font-weight: 600;" onclick="sendPrompt('Can I afford this purchase?')">🛍️ Can I Afford?</button>
+            {% endif %}
+        </div>
+
+        <!-- Input Bar -->
+        <div style="padding: 1.25rem 2rem 2rem; display: flex; gap: 0.75rem; align-items: center; border-top: 1px solid var(--card-border);">
+            <!-- Mic button -->
+            <button id="micBtn" onclick="startVoiceInput()" style="background: none; border: 1px solid var(--card-border); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background-color: var(--input-bg); color: var(--accent-primary); transition: var(--transition);" title="Speak to chatbot">
+                <i data-lucide="mic" style="width: 18px; height: 18px;"></i>
+            </button>
+            
+            <input type="text" id="userInput" class="form-control" placeholder="{% if current_lang == 'te' %}ఆర్థిక ప్రశ్నలను ఏఐ సహాయకుడిని అడగండి...{% else %}Ask anything about your finances...{% endif %}" onkeydown="if(event.key === 'Enter') submitMessage();" style="border-radius: 12px; padding: 0.75rem 1.25rem;">
+            
+            <button class="btn btn-primary" onclick="submitMessage()" style="width: auto; padding: 0.75rem 1.5rem; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;">
+                <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const chatMessages = document.getElementById("chatMessages");
+    const userInput = document.getElementById("userInput");
+    const micBtn = document.getElementById("micBtn");
+    
+    // Auto scroll chat to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    // Speech Recognition config
+    let recognition;
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        
+        const currentLang = "{{ current_lang }}";
+        if (currentLang === 'te') {
+            recognition.lang = 'te-IN';
+        } else {
+            recognition.lang = 'en-US';
+        }
+
+        recognition.onstart = () => {
+            micBtn.style.color = "var(--accent-rose)";
+            micBtn.style.borderColor = "var(--accent-rose)";
+            micBtn.classList.add("pulse-effect");
+        };
+
+        recognition.onend = () => {
+            micBtn.style.color = "var(--accent-primary)";
+            micBtn.style.borderColor = "var(--card-border)";
+            micBtn.classList.remove("pulse-effect");
+        };
+
+        recognition.onresult = (event) => {
+            const text = event.results[0][0].transcript;
+            userInput.value = text;
+        };
+    } else {
+        micBtn.style.display = "none";
+    }
+
+    function startVoiceInput() {
+        if (recognition) {
+            recognition.start();
+        }
+    }
+
+    function appendMessage(sender, text, msgId = null, isEdited = false) {
+        const itemWrapper = document.createElement("div");
+        if (msgId) {
+            itemWrapper.id = "msg-wrapper-" + msgId;
+        }
+        itemWrapper.style.display = "flex";
+        itemWrapper.style.gap = "1rem";
+        itemWrapper.style.alignItems = "flex-start";
+        
+        if (sender === "user") {
+            itemWrapper.style.justifyContent = "flex-end";
+        }
+        
+        const avatar = document.createElement("div");
+        avatar.style.width = "32px";
+        avatar.style.height = "32px";
+        avatar.style.borderRadius = "8px";
+        avatar.style.display = "flex";
+        avatar.style.alignItems = "center";
+        avatar.style.justifyContent = "center";
+        avatar.style.flexShrink = "0";
+        
+        if (sender === "bot") {
+            avatar.style.background = "rgba(59, 130, 246, 0.1)";
+            avatar.style.color = "var(--accent-primary)";
+            avatar.style.border = "1px solid rgba(59, 130, 246, 0.15)";
+            avatar.innerHTML = `<i data-lucide="bot" style="width: 16px; height: 16px;"></i>`;
+        } else {
+            avatar.style.background = "rgba(139, 92, 246, 0.1)";
+            avatar.style.color = "var(--accent-purple)";
+            avatar.style.border = "1px solid rgba(139, 92, 246, 0.15)";
+            avatar.innerHTML = `<i data-lucide="user" style="width: 16px; height: 16px;"></i>`;
+        }
+
+        const containerDiv = document.createElement("div");
+        containerDiv.style.display = "flex";
+        containerDiv.style.flexDirection = "column";
+        containerDiv.style.maxWidth = "80%";
+        if (sender === "user") {
+            containerDiv.style.alignItems = "flex-end";
+        }
+
+        const bubble = document.createElement("div");
+        bubble.classList.add("chat-bubble", sender);
+        bubble.style.borderRadius = "12px";
+        bubble.style.padding = "1rem 1.25rem";
+        bubble.style.fontSize = "0.95rem";
+        bubble.style.lineHeight = "1.6";
+        bubble.style.fontWeight = "500";
+        
+        let formattedText = text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/^\s*\-\s*(.*?)$/gm, '<li>$1</li>');
+            
+        if (formattedText.includes('<li>')) {
+            formattedText = formattedText.replace(/(<li>.*?<\/li>)+/g, '<ul>$&</ul>');
+        }
+        
+        const textSpan = document.createElement("span");
+        textSpan.id = msgId ? "msg-text-" + msgId : "";
+        textSpan.innerHTML = formattedText.replace(/\n/g, '<br>');
+        bubble.appendChild(textSpan);
+
+        if (isEdited) {
+            const editedTag = document.createElement("small");
+            editedTag.style.display = "block";
+            editedTag.style.fontSize = "0.7rem";
+            editedTag.style.color = "var(--text-muted)";
+            editedTag.style.marginTop = "0.25rem";
+            editedTag.style.textAlign = "right";
+            editedTag.textContent = "(edited)";
+            bubble.appendChild(editedTag);
+        }
+
+        containerDiv.appendChild(bubble);
+
+        // Edit/Delete controls
+        if (sender === "user" && msgId) {
+            const actionsDiv = document.createElement("div");
+            actionsDiv.style.display = "flex";
+            actionsDiv.style.gap = "0.5rem";
+            actionsDiv.style.marginTop = "0.25rem";
+            actionsDiv.classList.add("msg-actions");
+
+            const editBtn = document.createElement("button");
+            editBtn.style.background = "none";
+            editBtn.style.border = "none";
+            editBtn.style.color = "var(--text-secondary)";
+            editBtn.style.cursor = "pointer";
+            editBtn.style.display = "flex";
+            editBtn.style.alignItems = "center";
+            editBtn.style.gap = "0.25rem";
+            editBtn.style.fontSize = "0.75rem";
+            editBtn.innerHTML = `<i data-lucide="edit-3" style="width: 12px; height: 12px;"></i> {% if current_lang == 'te' %}సవరించు{% else %}Edit{% endif %}`;
+            editBtn.onclick = () => enableEditMode(msgId);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.style.background = "none";
+            deleteBtn.style.border = "none";
+            deleteBtn.style.color = "var(--accent-rose)";
+            deleteBtn.style.cursor = "pointer";
+            deleteBtn.style.display = "flex";
+            deleteBtn.style.alignItems = "center";
+            deleteBtn.style.gap = "0.25rem";
+            deleteBtn.style.fontSize = "0.75rem";
+            deleteBtn.innerHTML = `<i data-lucide="trash-2" style="width: 12px; height: 12px;"></i> {% if current_lang == 'te' %}తొలగించు{% else %}Delete{% endif %}`;
+            deleteBtn.onclick = () => deleteMessage(msgId);
+
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(deleteBtn);
+            containerDiv.appendChild(actionsDiv);
+        }
+        
+        if (sender === "bot") {
+            itemWrapper.appendChild(avatar);
+            itemWrapper.appendChild(containerDiv);
+        } else {
+            itemWrapper.appendChild(containerDiv);
+            itemWrapper.appendChild(avatar);
+        }
+        
+        chatMessages.appendChild(itemWrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        lucide.createIcons();
+    }
+
+    function showTypingIndicator() {
+        const itemWrapper = document.createElement("div");
+        itemWrapper.id = "typingIndicator";
+        itemWrapper.style.display = "flex";
+        itemWrapper.style.gap = "1rem";
+        itemWrapper.style.alignItems = "flex-start";
+        
+        const avatar = document.createElement("div");
+        avatar.style.width = "32px";
+        avatar.style.height = "32px";
+        avatar.style.borderRadius = "8px";
+        avatar.style.background = "rgba(59, 130, 246, 0.1)";
+        avatar.style.color = "var(--accent-primary)";
+        avatar.style.border = "1px solid rgba(59, 130, 246, 0.15)";
+        avatar.style.display = "flex";
+        avatar.style.alignItems = "center";
+        avatar.style.justifyContent = "center";
+        avatar.innerHTML = `<i data-lucide="bot" style="width: 16px; height: 16px;"></i>`;
+        
+        const bubble = document.createElement("div");
+        bubble.classList.add("chat-bubble", "bot");
+        bubble.style.borderRadius = "12px";
+        bubble.style.padding = "1rem 1.25rem";
+        bubble.style.display = "flex";
+        bubble.style.alignItems = "center";
+        bubble.style.gap = "0.35rem";
+        bubble.innerHTML = `
+            <span style="font-weight: 600; color: var(--text-secondary); font-size: 0.9rem;">Thinking</span>
+            <span style="display: inline-flex; gap: 3px;">
+                <span style="width: 4px; height: 4px; border-radius: 50%; background-color: var(--accent-primary); animation: dotPulse 1.2s infinite 0.1s;"></span>
+                <span style="width: 4px; height: 4px; border-radius: 50%; background-color: var(--accent-primary); animation: dotPulse 1.2s infinite 0.2s;"></span>
+                <span style="width: 4px; height: 4px; border-radius: 50%; background-color: var(--accent-primary); animation: dotPulse 1.2s infinite 0.3s;"></span>
+            </span>
+        `;
+        
+        itemWrapper.appendChild(avatar);
+        itemWrapper.appendChild(bubble);
+        chatMessages.appendChild(itemWrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        lucide.createIcons();
+    }
+
+    function removeTypingIndicator() {
+        const indicator = document.getElementById("typingIndicator");
+        if (indicator) {
+            indicator.remove();
+        }
+    }
+
+    function submitMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        userInput.value = "";
+        userInput.disabled = true;
+
+        showTypingIndicator();
+
+        const csrfToken = "{{ csrf_token() }}";
+        fetch("{{ url_for('ai.ai_chat') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            removeTypingIndicator();
+            userInput.disabled = false;
+            userInput.focus();
+            
+            // Remove any dynamically added client message so we can render cleanly with DB ID
+            const tempMsgs = document.querySelectorAll(".message-wrapper");
+            
+            // Append User message with ID from DB
+            appendMessage("user", message, data.user_msg_id);
+            
+            // Append bot response
+            if (data.response) {
+                appendMessage("bot", data.response, data.bot_msg_id);
+            } else {
+                appendMessage("bot", "I had trouble checking that. Please ask again.");
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            removeTypingIndicator();
+            userInput.disabled = false;
+            appendMessage("bot", "I am currently offline. Please check your internet connection.");
+        });
+    }
+
+    function sendPrompt(text) {
+        userInput.value = text;
+        submitMessage();
+    }
+
+    function enableEditMode(msgId) {
+        const textSpan = document.getElementById("msg-text-" + msgId);
+        const originalText = textSpan.textContent;
+
+        const editInputContainer = document.createElement("div");
+        editInputContainer.style.display = "flex";
+        editInputContainer.style.gap = "0.5rem";
+        editInputContainer.style.marginTop = "0.5rem";
+        editInputContainer.style.width = "100%";
+
+        const editInput = document.createElement("input");
+        editInput.type = "text";
+        editInput.value = originalText;
+        editInput.className = "form-control";
+        editInput.style.padding = "0.4rem 0.75rem";
+        editInput.style.fontSize = "0.9rem";
+        editInput.style.borderRadius = "8px";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className = "btn btn-primary";
+        saveBtn.style.padding = "0.4rem 0.75rem";
+        saveBtn.style.width = "auto";
+        saveBtn.style.borderRadius = "8px";
+        saveBtn.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px;"></i>`;
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "btn btn-secondary";
+        cancelBtn.style.padding = "0.4rem 0.75rem";
+        cancelBtn.style.width = "auto";
+        cancelBtn.style.borderRadius = "8px";
+        cancelBtn.innerHTML = `<i data-lucide="x" style="width: 14px; height: 14px;"></i>`;
+
+        editInputContainer.appendChild(editInput);
+        editInputContainer.appendChild(saveBtn);
+        editInputContainer.appendChild(cancelBtn);
+
+        textSpan.style.display = "none";
+        textSpan.parentNode.appendChild(editInputContainer);
+        lucide.createIcons();
+
+        cancelBtn.onclick = () => {
+            editInputContainer.remove();
+            textSpan.style.display = "inline";
+        };
+
+        saveBtn.onclick = () => {
+            const newText = editInput.value.trim();
+            if (!newText) return;
+
+            const csrfToken = "{{ csrf_token() }}";
+            fetch(`/api/ai-chat/edit/${msgId}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ message: newText })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    textSpan.textContent = newText;
+                    editInputContainer.remove();
+                    textSpan.style.display = "inline";
+                    
+                    // Add edited indicator if not present
+                    if (!textSpan.parentNode.querySelector("small")) {
+                        const editedTag = document.createElement("small");
+                        editedTag.style.display = "block";
+                        editedTag.style.fontSize = "0.7rem";
+                        editedTag.style.color = "var(--text-muted)";
+                        editedTag.style.marginTop = "0.25rem";
+                        editedTag.style.textAlign = "right";
+                        editedTag.textContent = "(edited)";
+                        textSpan.parentNode.appendChild(editedTag);
+                    }
+                }
+            });
+        };
+    }
+
+    function deleteMessage(msgId) {
+        if (!confirm("Are you sure you want to delete this message?")) return;
+
+        const csrfToken = "{{ csrf_token() }}";
+        fetch(`/api/ai-chat/delete/${msgId}`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrfToken
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const wrapper = document.getElementById("msg-wrapper-" + msgId);
+                
+                // Also remove the next bot bubble from DOM
+                const nextEl = wrapper.nextElementSibling;
+                if (nextEl && nextEl.querySelector(".chat-bubble.bot")) {
+                    nextEl.remove();
+                }
+                
+                wrapper.remove();
+            }
+        });
+    }
+</script>
+
+<style>
+    @keyframes dotPulse {
+        0%, 100% { transform: translateY(0); opacity: 0.3; }
+        50% { transform: translateY(-4px); opacity: 1; }
+    }
+    
+    .pulse-effect {
+        animation: pulseKey 1.5s infinite;
+    }
+    @keyframes pulseKey {
+        0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+        70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    
+    .msg-actions {
+        opacity: 0.3;
+        transition: opacity 0.2s ease;
+    }
+    .message-wrapper:hover .msg-actions {
+        opacity: 1;
+    }
+</style>
+{% endblock %}

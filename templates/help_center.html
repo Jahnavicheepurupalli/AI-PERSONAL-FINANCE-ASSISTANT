@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-2">
+    <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 0.5rem;">
+        <i data-lucide="help-circle" style="color: var(--accent-primary); width: 28px; height: 28px;"></i> Help Center & FAQs
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">Find answers to typical budget queries or contact support advisors.</p>
+</div>
+
+<div class="dashboard-grid" style="grid-template-columns: 2fr 1fr; align-items: flex-start; margin-top: 2rem;">
+    <!-- FAQ Section -->
+    <div class="card" style="padding: 2rem; display: flex; flex-direction: column; gap: 1rem;">
+        <h3 style="font-size: 1.25rem; font-weight: 750; margin-bottom: 0.5rem;">Frequently Asked Questions</h3>
+        
+        <details style="border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: var(--transition);" class="faq-details">
+            <summary style="font-weight: 600; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; outline: none; list-style: none;">
+                <span>How does the AI Financial Assistant analyze my data?</span>
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px; transition: var(--transition);"></i>
+            </summary>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.75rem; line-height: 1.6; cursor: default;">
+                WealthFlow AI retrieves your local transaction history (incomes, expenses) and active category budgets. It feeds this context anonymously as a prompt to the Llama-3.1 model via Groq API. The assistant calculates your net margins and flags warnings based on your actual budget thresholds.
+            </p>
+        </details>
+        
+        <details style="border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: var(--transition);" class="faq-details">
+            <summary style="font-weight: 600; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; outline: none; list-style: none;">
+                <span>Is my financial data secure?</span>
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px; transition: var(--transition);"></i>
+            </summary>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.75rem; line-height: 1.6; cursor: default;">
+                Absolutely. All user passwords are encrypted using secure PBKDF2 hashing algorithms through Werkzeug. Your financial records are saved inside a localized SQLite instance on your workspace machine. No external trackers or analytics suites can access your balances.
+            </p>
+        </details>
+        
+        <details style="border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: var(--transition);" class="faq-details">
+            <summary style="font-weight: 600; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; outline: none; list-style: none;">
+                <span>How do I set up or change category limits?</span>
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px; transition: var(--transition);"></i>
+            </summary>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.75rem; line-height: 1.6; cursor: default;">
+                Navigate to your Dashboard. Under the transactions grid, locate the "Adjust Monthly Budgets" card. Enter a category name (e.g. Food, Rent) and set your threshold in INR. If a budget rule already exists for that category, it will automatically update.
+            </p>
+        </details>
+        
+        <details style="border: 1px solid var(--card-border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: var(--transition);" class="faq-details">
+            <summary style="font-weight: 600; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; outline: none; list-style: none;">
+                <span>Can I download my transaction history?</span>
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px; transition: var(--transition);"></i>
+            </summary>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.75rem; line-height: 1.6; cursor: default;">
+                Yes! Head over to the **Reports** page. You can filter the ledger list by type or custom date intervals and click "Export CSV" to trigger an instant browser download, or "Print Statement" to generate a physical/PDF report.
+            </p>
+        </details>
+    </div>
+
+    <!-- Contact Support Card -->
+    <div class="card" style="padding: 2rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 750; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            <i data-lucide="mail" style="color: var(--accent-primary); width: 18px; height: 18px;"></i> Contact Support
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+            Submit a request and our financial advisors will get back to you within 24 hours.
+        </p>
+        
+        <form onsubmit="event.preventDefault(); alert('Your message has been received! Our tech support team will follow up soon.'); this.reset();">
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" class="form-control" placeholder="e.g. Budget settings issue" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="msg">Message details</label>
+                <textarea id="msg" rows="4" class="form-control" placeholder="Describe your question..." style="resize: none;" required></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                Send Request
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Accordion arrow rotations */
+.faq-details[open] summary i {
+    transform: rotate(180deg);
+}
+.faq-details:hover {
+    border-color: rgba(59, 130, 246, 0.2);
+}
+</style>
+{% endblock %}

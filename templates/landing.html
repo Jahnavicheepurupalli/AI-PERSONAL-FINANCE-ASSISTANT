@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+
+{% block guest_content %}
+<!-- Full-Width Modern SaaS Landing Page Layout -->
+<div style="width: 100%; margin: 0; padding: 0; background-color: var(--bg-color);" class="animate-fade-in">
+    
+    <!-- Hero Block wrapper to force full-screen background -->
+    <div style="background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 65%); padding-bottom: 5rem; border-bottom: 1px solid var(--card-border);">
+        <!-- Navigation Header inside full-width block -->
+        <header class="landing-nav" style="max-width: 1200px; margin: 0 auto; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div class="landing-brand" style="display: flex; align-items: center; gap: 0.6rem; font-weight: 850; font-size: 1.4rem; letter-spacing: -0.75px;">
+                <i data-lucide="wallet" style="stroke: var(--accent-primary); width: 28px; height: 28px;"></i>
+                <span>WealthFlow<span style="color: var(--accent-purple);">AI</span></span>
+            </div>
+            <div style="display: flex; gap: 0.85rem; align-items: center;">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-secondary" style="padding: 0.55rem 1.35rem; width: auto; font-size: 0.9rem; border-radius: 10px;">
+                    {% if current_lang == 'te' %}లాగిన్{% else %}Sign In{% endif %}
+                </a>
+                <a href="{{ url_for('auth.signup') }}" class="btn btn-primary" style="padding: 0.55rem 1.35rem; width: auto; font-size: 0.9rem; border-radius: 10px;">
+                    {% if current_lang == 'te' %}ప్రారంభించండి{% else %}Get Started{% endif %}
+                </a>
+            </div>
+        </header>
+
+        <!-- Upgraded Hero Grid (SaaS-style Split Layout) -->
+        <section style="max-width: 1200px; margin: 4rem auto 0; padding: 0 2rem; display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center;" class="hero-section">
+            <div style="text-align: left;">
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.25rem; border-radius: 100px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.15); margin-bottom: 2rem; font-size: 0.85rem; font-weight: 700; color: var(--accent-primary);">
+                    <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> 
+                    {% if current_lang == 'te' %}వ్యక్తిగత ఆర్థిక నిర్వహణ భవిష్యత్తు{% else %}The Next-Gen Personal Ledger{% endif %}
+                </div>
+                <h1 style="line-height: 1.1; font-size: 4rem; font-weight: 850; letter-spacing: -1.8px; margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--text-primary) 30%, var(--text-secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    {% if current_lang == 'te' %}మీ ఆర్థిక ప్రణాళికలకు ఏఐ సహాయకం{% else %}Intelligent Operating System for Your Wealth{% endif %}
+                </h1>
+                <p style="font-size: 1.2rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 3rem;">
+                    {% if current_lang == 'te' %}మీ లావాదేవీలను సులభంగా ట్రాక్ చేయండి, బడ్జెట్‌లను నియంత్రించండి మరియు మా ఏఐ ఆర్థిక వ్యూహకర్తతో ఆర్థిక ప్రణాళికలు రక్షించుకోండి.{% else %}Track transactions, automate budgets, and query your Llama-powered AI strategist to optimize your savings rate instantly.{% endif %}
+                </p>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-primary" style="width: auto; padding: 1.1rem 2.5rem; font-size: 1.05rem; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 10px 25px rgba(59,130,246,0.35);">
+                        {% if current_lang == 'te' %}ఉచితంగా ప్రారంభించండి{% else %}Get Started Free{% endif %} 
+                        <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+                    </a>
+                    <a href="#features" class="btn btn-secondary" style="width: auto; padding: 1.1rem 2rem; font-size: 1.05rem; border-radius: 12px; font-weight: 700;">
+                        {% if current_lang == 'te' %}లక్షణాలు చూడండి{% else %}Explore Platform{% endif %}
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Dashboard Mockup Widget (Premium Illustration) -->
+            <div style="position: relative; display: flex; justify-content: center;">
+                <div class="card" style="width: 100%; max-width: 480px; padding: 1.5rem; border-radius: 24px; background: rgba(17, 24, 39, 0.85); border-color: rgba(99, 102, 241, 0.25); box-shadow: 0 30px 60px rgba(0,0,0,0.6); position: relative; z-index: 2;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 1rem; margin-bottom: 1rem;">
+                        <span style="font-weight: 750; font-size: 0.95rem; color: var(--accent-primary); display: flex; align-items: center; gap: 0.4rem;">
+                            <i data-lucide="bar-chart-2" style="width: 16px; height: 16px;"></i> Live Budget Health
+                        </span>
+                        <span class="badge badge-income" style="border-radius: 12px; font-size: 0.75rem;">Optimal Compliance</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem;">
+                        <!-- Mini SVGA Radial Chart -->
+                        <div style="position: relative; width: 90px; height: 90px; flex-shrink: 0;">
+                            <svg style="transform: rotate(-90deg); width: 90px; height: 90px;">
+                                <circle cx="45" cy="45" r="38" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" />
+                                <circle cx="45" cy="45" r="38" stroke="#10b981" stroke-width="8" fill="transparent" stroke-dasharray="238" stroke-dashoffset="60" />
+                            </svg>
+                            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 800; font-size: 1.15rem; color: var(--text-primary);">75%</div>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">MONTHLY COMPLIANCE</span>
+                            <div style="font-size: 1.4rem; font-weight: 850; margin-top: 0.15rem; color: var(--text-primary);">₹45,200 Spent</div>
+                            <span style="font-size: 0.78rem; color: var(--accent-emerald); font-weight: 600;">₹14,800 safe margin</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 0.75rem; display: flex; justify-content: space-between; border: 1px solid var(--card-border);">
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Food & Dining</span>
+                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-rose);">₹8,500 / ₹12,000</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 0.75rem; display: flex; justify-content: space-between; border: 1px solid var(--card-border);">
+                            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">OTT Subscriptions</span>
+                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-purple);">₹1,200 / ₹2,000</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Backdrop glows -->
+                <div style="position: absolute; width: 300px; height: 300px; background: var(--accent-primary-gradient); filter: blur(80px); opacity: 0.25; top: -30px; z-index: 1;"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Trust indicators -->
+    <div style="text-align: center; padding: 4rem 2rem 2rem; max-width: 1200px; margin: 0 auto;" class="no-print">
+        <p style="color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; font-weight: 800; margin-bottom: 2rem;">
+            {% if current_lang == 'te' %}ప్రపంచవ్యాప్తంగా నమ్మకమైన సేవలు{% else %}COMPLIANT & SECURE REAL-TIME BANK METRICS{% endif %}
+        </p>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 3.5rem; opacity: 0.55; flex-wrap: wrap;">
+            <span style="font-weight: 850; font-size: 1.35rem; letter-spacing: -0.5px;">CRED <span style="font-weight: 300;">Style</span></span>
+            <span style="font-weight: 850; font-size: 1.35rem; letter-spacing: -0.5px;">YNAB <span style="font-weight: 300;">Vibe</span></span>
+            <span style="font-weight: 850; font-size: 1.35rem; letter-spacing: -0.5px;">Splitwise <span style="font-weight: 300;">Flow</span></span>
+            <span style="font-weight: 850; font-size: 1.35rem; letter-spacing: -0.5px;">Notion <span style="font-weight: 300;">Clean</span></span>
+        </div>
+    </div>
+
+    <!-- Interactive Savings Calculator Section -->
+    <section style="background: rgba(255, 255, 255, 0.01); border-y: 1px solid var(--card-border); padding: 6rem 0;">
+        <div class="card" style="max-width: 900px; width: 90%; margin: 0 auto; padding: 3.5rem; border-radius: 28px; border: 1px solid var(--card-border); background: var(--card-bg); backdrop-filter: blur(12px);">
+            <h3 style="font-size: 2rem; font-weight: 850; margin-bottom: 0.5rem; text-align: center; letter-spacing: -0.5px;">
+                {% if current_lang == 'te' %}మీ పొదుపు సామర్థ్యాన్ని లెక్కించండి{% else %}Calculate Your Savings Potential{% endif %}
+            </h3>
+            <p style="color: var(--text-secondary); text-align: center; margin-bottom: 3.5rem; font-size: 1rem;">
+                {% if current_lang == 'te' %}బడ్జెట్‌లను క్రమబద్ధం చేయడం ద్వారా ఒక సంవత్సరంలో మీరు ఎంత పొదుపు చేయవచ్చో లెక్కించండి.{% else %}See how much you could grow your wealth in 12 months by optimizing your budgets.{% endif %}
+            </p>
+            
+            <div style="display: flex; flex-direction: column; gap: 2.25rem; margin-bottom: 3rem;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <label for="monthly-income-range" style="font-weight: 700; font-size: 0.95rem;">{% if current_lang == 'te' %}నెలవారీ ఆదాయం (₹){% else %}Monthly Income (₹){% endif %}</label>
+                        <span id="income-val" style="font-weight: 850; color: var(--accent-primary); font-size: 1.15rem;">₹50,000</span>
+                    </div>
+                    <input type="range" id="monthly-income-range" min="10000" max="250000" step="5000" value="50000" style="width: 100%; accent-color: var(--accent-primary); height: 6px; border-radius: 100px;">
+                </div>
+                
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <label for="monthly-expense-range" style="font-weight: 700; font-size: 0.95rem;">{% if current_lang == 'te' %}నెలవారీ ఖర్చులు (₹){% else %}Current Expenses (₹){% endif %}</label>
+                        <span id="expense-val" style="font-weight: 850; color: var(--accent-rose); font-size: 1.15rem;">₹35,000</span>
+                    </div>
+                    <input type="range" id="monthly-expense-range" min="5000" max="200000" step="5000" value="35000" style="width: 100%; accent-color: var(--accent-rose); height: 6px; border-radius: 100px;">
+                </div>
+            </div>
+            
+            <div style="background: rgba(59, 130, 246, 0.04); border: 1px solid var(--card-border); border-radius: 20px; padding: 2rem; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 2rem; text-align: center;">
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">{% if current_lang == 'te' %}నెలవారీ పొదుపు{% else %}Monthly Savings{% endif %}</span>
+                    <div id="monthly-save" style="font-size: 2.25rem; font-weight: 850; color: var(--accent-emerald); margin-top: 0.35rem;">₹15,000</div>
+                </div>
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">{% if current_lang == 'te' %}ప్రొజెక్టెడ్ 1-సంవత్సరం పొదుపు{% else %}Projected 1-Year Savings{% endif %}</span>
+                    <div id="annual-save" style="font-size: 2.25rem; font-weight: 850; color: var(--accent-purple); margin-top: 0.35rem;">₹1,80,000</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section style="max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; text-align: center;">
+        <h2 style="font-size: 2.25rem; font-weight: 850; letter-spacing: -0.5px; margin-bottom: 0.75rem;">
+            {% if current_lang == 'te' %}ఇది ఎలా పని చేస్తుంది?{% else %}How It Works{% endif %}
+        </h2>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 4rem; font-size: 1.05rem;">
+            {% if current_lang == 'te' %}మూడు సులభమైన దశలలో మీ ఆర్థిక ప్రయాణాన్ని ప్రారంభించండి.{% else %}Three simple steps to transform your personal ledger metrics.{% endif %}
+        </p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2.5rem;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800;">1</div>
+                <h3 style="font-size: 1.25rem; font-weight: 750;">{% if current_lang == 'te' %}ఖాతా సృష్టించండి{% else %}Initialize Wallet{% endif %}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {% if current_lang == 'te' %}ఉచిత సైన్ అప్ పూర్తి చేసి ప్రారంభ నిధులను నమోదు చేయండి.{% else %}Sign up, enter your starting funds compliance limits and currency preference.{% endif %}
+                </p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(139, 92, 246, 0.1); color: var(--accent-purple); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800;">2</div>
+                <h3 style="font-size: 1.25rem; font-weight: 750;">{% if current_lang == 'te' %}లావాదేవీలను నమోదు చేయండి{% else %}Log Transactions{% endif %}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {% if current_lang == 'te' %}మీ ఖర్చులు మరియు ఆదాయాన్ని మాన్యువల్‌గా లేదా వాయిస్ రికార్డ్ ద్వారా జోడించండి.{% else %}Add expenses or income, categorize records, and establish budget guardrails.{% endif %}
+                </p>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+                <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 800;">3</div>
+                <h3 style="font-size: 1.25rem; font-weight: 750;">{% if current_lang == 'te' %}ఏఐ నుండి సలహాలు పొందండి{% else %}Optimize with AI{% endif %}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {% if current_lang == 'te' %}ఆర్థిక నియంత్రణ మరియు పొదుపు చిట్కాల కొరకు ఏఐ అసిస్టెంట్‌తో చాట్ చేయండి.{% else %}Query the chatbot to audit spending, manage recurring dues, and get savings tips.{% endif %}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section Grid -->
+    <section id="features" style="max-width: 1200px; margin: 0 auto; padding: 6rem 2rem;">
+        <h2 style="font-size: 2.25rem; font-weight: 850; text-align: center; margin-bottom: 0.75rem; letter-spacing: -0.5px;">
+            {% if current_lang == 'te' %}మీ ఆర్థిక వ్యవహారాల కచ్చితమైన రూపకల్పన{% else %}Designed for Financial Security & Clarity{% endif %}
+        </h2>
+        <p style="color: var(--text-secondary); text-align: center; max-width: 600px; margin: 0 auto 5rem; font-size: 1rem; line-height: 1.6;">
+            {% if current_lang == 'te' %}సాధారణ స్ప్రెడ్‌షీట్‌ల నుండి తప్పుకోండి. అత్యంత ఆధునికమైన వ్యక్తిగత బడ్జెట్ సాఫ్ట్‌వేర్ అనుభవాన్ని పొందండి.{% else %}Track everything in real-time. Upgrade from static tables to dynamic, automated, and secure visual insights.{% endif %}
+        </p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+            <!-- Feature Card 1 -->
+            <div class="card" style="padding: 2.5rem; border-radius: 20px; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); align-self: flex-start;">
+                    <i data-lucide="layout-dashboard" style="width: 24px; height: 24px;"></i>
+                </div>
+                <h3 style="font-size: 1.3rem; font-weight: 750;">{% if current_lang == 'te' %}ఏఐ తో నడిచే డాష్‌బోర్డ్{% else %}AI-Driven Health Indicator{% endif %}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {% if current_lang == 'te' %}ఆర్థిక స్థితిని పర్యవేక్షించే హెల్త్ స్కోరు మీ బడ్జెట్ క్రమశిక్షణ ఆధారంగా మారుతుంది.{% else %}Calculates a unified financial health score (0-100) detailing compliance boundaries, savings rate, and emergency buffer status.{% endif %}
+                </p>
+            </div>
+            
+            <!-- Feature Card 2 -->
+            <div class="card" style="padding: 2.5rem; border-radius: 20px; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(139, 92, 246, 0.1); color: var(--accent-purple); align-self: flex-start;">
+                    <i data-lucide="bot" style="width: 24px; height: 24px;"></i>
+                </div>
+                <h3 style="font-size: 1.3rem; font-weight: 750;">{% if current_lang == 'te' %}ఆర్థిక ఏఐ అసిస్టెంట్{% else %}LLM-Powered Chat Strategist{% endif %}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {% if current_lang == 'te' %}పరిమిత ఆర్థిక సలహాలు అందించే ఏఐ చాట్‌బాట్. బడ్జెట్ మరియు నివేదికల సందేహాలను పరిష్కరిస్తుంది.{% else %}Ask our financial chatbot about your expense trends, budget allocations, or savings actions. Topics are filtered strictly to personal finance.{% endif %}
+                </p>
+            </div>
+            
+            <!-- Feature Card 3 -->
+            <div class="card" style="padding: 2.5rem; border-radius: 20px; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); align-self: flex-start;">
+                    <i data-lucide="pie-chart" style="width: 24px; height: 24px;"></i>
+                </div>
+                <h3 style="font-size: 1.3rem; font-weight: 750;">{% if current_lang == 'te' %}అధునాతన చార్ట్‌ల విశ్లేషణ{% else %}Premium Interactive Charts{% endif %}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                    {% if current_lang == 'te' %}కేటగిరీ వారీ ఖర్చులు మరియు బ్యాలెన్స్ వివరాలను చూపించే ఇంటరాక్టివ్ చార్ట్‌లు.{% else %}Interactive Doughnut charts with center text indicators alongside dual bar & line graphs comparing Income, Expenses, and Net Savings.{% endif %}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Accordion Section -->
+    <section style="max-width: 800px; margin: 0 auto; padding: 6rem 2rem;">
+        <h2 style="font-size: 2.25rem; font-weight: 850; text-align: center; margin-bottom: 0.75rem; letter-spacing: -0.5px;">
+            {% if current_lang == 'te' %}తరచుగా అడిగే ప్రశ్నలు (FAQ){% else %}Frequently Asked Questions{% endif %}
+        </h2>
+        <p style="color: var(--text-secondary); text-align: center; margin-bottom: 4rem; font-size: 1rem;">
+            {% if current_lang == 'te' %}సరికొత్త ఆర్థిక సాంకేతిక వేదిక గురించిన ప్రశ్నలు.{% else %}Everything you need to know about our wealth operating platform.{% endif %}
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <details style="background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 16px; padding: 1.25rem; cursor: pointer; transition: var(--transition);">
+                <summary style="font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; list-style: none;">
+                    <span>{% if current_lang == 'te' %}ఇది సురక్షితమైనదేనా?{% else %}Is my data secure with WealthFlow AI?{% endif %}</span>
+                    <i data-lucide="plus" style="width: 18px; height: 18px; color: var(--accent-primary);"></i>
+                </summary>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-top: 1rem; cursor: default;">
+                    {% if current_lang == 'te' %}అవును, మీ ఆర్థిక డేటా మొత్తం సురక్షితమైన డేటాబేస్ పద్ధతుల ద్వారా స్థానికంగా ఎన్క్రిప్ట్ చేయబడుతుంది.{% else %}Yes. WealthFlow AI runs all authentication flows and database storage through locally encrypted containers. Your API credentials never exit your host environment.{% endif %}
+                </p>
+            </details>
+
+            <details style="background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 16px; padding: 1.25rem; cursor: pointer; transition: var(--transition);">
+                <summary style="font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; list-style: none;">
+                    <span>{% if current_lang == 'te' %}ఏఐ చాట్‌బాట్ ఏ విషయాలపై సమాధానం ఇస్తుంది?{% else %}What topics can the AI Assistant talk about?{% endif %}</span>
+                    <i data-lucide="plus" style="width: 18px; height: 18px; color: var(--accent-primary);"></i>
+                </summary>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-top: 1rem; cursor: default;">
+                    {% if current_lang == 'te' %}ఏఐ చాట్‌బాట్ కేవలం మీ ఆదాయాలు, ఖర్చులు, బడ్జెట్ మరియు పొదుపు మార్గాల గురించిన ప్రశ్నలకు మాత్రమే సమాధానం ఇస్తుంది.{% else %}The AI Strategist answers questions strictly relating to budget limits, savings goals, regular payments, and transaction history. Non-financial queries are automatically blocked.{% endif %}
+                </p>
+            </details>
+
+            <details style="background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 16px; padding: 1.25rem; cursor: pointer; transition: var(--transition);">
+                <summary style="font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; list-style: none;">
+                    <span>{% if current_lang == 'te' %}తెలుగు భాషా సదుపాయం ఎలా ఉపయోగించాలి?{% else %}How does the language localization work?{% endif %}</span>
+                    <i data-lucide="plus" style="width: 18px; height: 18px; color: var(--accent-primary);"></i>
+                </summary>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-top: 1rem; cursor: default;">
+                    {% if current_lang == 'te' %}మీరు సెట్టింగ్స్ లో భాషను తెలుగుగా ఎంచుకోగానే సైడ్‌బార్, బడ్జెట్ మరియు చార్ట్‌లు మొత్తం తెలుగులోకి మారతాయి.{% else %}When you change your language in the Settings dashboard to Telugu, the entire platform UI updates instantly, translating sidebar menu options, transaction logs, and analytical widgets.{% endif %}
+                </p>
+            </details>
+        </div>
+    </section>
+
+    <!-- Upgraded Contact Us Section -->
+    <section style="max-width: 1000px; margin: 0 auto; padding: 6rem 2rem;" id="contact">
+        <h2 style="font-size: 2.25rem; font-weight: 850; text-align: center; margin-bottom: 0.75rem; letter-spacing: -0.5px;">
+            {% if current_lang == 'te' %}మమ్మల్ని సంప్రదించండి{% else %}Contact Us{% endif %}
+        </h2>
+        <p style="color: var(--text-secondary); text-align: center; margin-bottom: 4rem; font-size: 1rem;">
+            {% if current_lang == 'te' %}ఏదైనా సలహా లేదా సందేహం ఉంటే సంప్రదించండి.{% else %}Have any queries or feedback? Drop us a line below.{% endif %}
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: start;">
+            <!-- Location & Contact Info -->
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(59, 130, 246, 0.08); color: var(--accent-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="mail" style="width: 20px; height: 20px;"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.25rem;">Email Address</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0;">support@wealthflow.ai</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(139, 92, 246, 0.08); color: var(--accent-purple); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="phone" style="width: 20px; height: 20px;"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.25rem;">Phone Number</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0;">+91 98765 43210</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.08); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="map-pin" style="width: 20px; height: 20px;"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0 0 0.25rem;">Office Headquarters</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 0;">Financial District, Gachibowli, Hyderabad, TS, India</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Request Form -->
+            <div class="card" style="padding: 2.5rem; border-radius: 20px;">
+                <form onsubmit="event.preventDefault(); alert('Request sent successfully!'); this.reset();" style="display: flex; flex-direction: column; gap: 1.25rem;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="c_name" style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; display: block;">Full Name</label>
+                        <input type="text" id="c_name" class="form-control" placeholder="Jane Doe" required style="border-radius: 10px; padding: 0.65rem 1rem;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="c_email" style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; display: block;">Email Address</label>
+                        <input type="email" id="c_email" class="form-control" placeholder="jane@example.com" required style="border-radius: 10px; padding: 0.65rem 1rem;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="c_msg" style="font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; display: block;">Message Details</label>
+                        <textarea id="c_msg" class="form-control" rows="4" placeholder="How can we assist you?" required style="border-radius: 10px; padding: 0.65rem 1rem; resize: none; font-family: inherit;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 0.5rem; border-radius: 10px; font-weight: 700; padding: 0.75rem 1.5rem;">
+                        {% if current_lang == 'te' %}అభ్యర్థన పంపండి{% else %}Send Request{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full Width SaaS Footer Links -->
+    <footer style="border-top: 1px solid var(--card-border); background: #080a11; padding: 5rem 0 3rem; margin-top: 6rem; width: 100%;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 4rem;" class="footer-links">
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.6rem; font-weight: 850; font-size: 1.3rem; letter-spacing: -0.75px;">
+                    <i data-lucide="wallet" style="stroke: var(--accent-primary); width: 24px; height: 24px;"></i>
+                    <span>WealthFlow<span style="color: var(--accent-purple);">AI</span></span>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.6; margin: 0;">
+                    Designing the future of secure personal finance analytics, localized translations, and smart AI budgeting guardrails.
+                </p>
+                <div style="display: flex; gap: 1rem;" class="no-print">
+                    <a href="#" style="color: var(--text-muted);" title="Twitter"><i data-lucide="twitter" style="width: 18px; height: 18px;"></i></a>
+                    <a href="#" style="color: var(--text-muted);" title="GitHub"><i data-lucide="github" style="width: 18px; height: 18px;"></i></a>
+                    <a href="#" style="color: var(--text-muted);" title="LinkedIn"><i data-lucide="linkedin" style="width: 18px; height: 18px;"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; margin: 0 0 1.25rem; letter-spacing: 0.5px;">Platform</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.88rem;">
+                    <a href="#features" style="color: var(--text-secondary);">Features Grid</a>
+                    <a href="{{ url_for('auth.signup') }}" style="color: var(--text-secondary);">Register Account</a>
+                    <a href="{{ url_for('auth.login') }}" style="color: var(--text-secondary);">Access Platform</a>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; margin: 0 0 1.25rem; letter-spacing: 0.5px;">Company</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.88rem;">
+                    <a href="#" style="color: var(--text-secondary);" onclick="alert('WealthFlow AI: Premium Finance Platform built in 2026.')">About Us</a>
+                    <a href="#contact" style="color: var(--text-secondary);">Contact Support</a>
+                    <a href="#" style="color: var(--text-secondary);" onclick="alert('API services, Groq client endpoints, and venv are online.')">System Status</a>
+                </div>
+            </div>
+
+            <div>
+                <h4 style="font-size: 0.9rem; font-weight: 800; color: var(--text-primary); text-transform: uppercase; margin: 0 0 1.25rem; letter-spacing: 0.5px;">Legal</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.88rem;">
+                    <a href="#" style="color: var(--text-secondary);" onclick="alert('Privacy Policy: All client metrics are stored locally in the secure database container.')">Privacy Policy</a>
+                    <a href="#" style="color: var(--text-secondary);" onclick="alert('Terms: WealthFlow AI services are governed under local software licensing protocols.')">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+        
+        <div style="max-width: 1200px; margin: 3.5rem auto 0; padding: 2rem 2rem 0; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; color: var(--text-muted); font-size: 0.82rem;">
+            <p>&copy; 2026 WealthFlow AI. Designed to transition your financial ledger to a premium fintech standard.</p>
+        </div>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const incomeSlider = document.getElementById("monthly-income-range");
+        const expenseSlider = document.getElementById("monthly-expense-range");
+        
+        const incomeVal = document.getElementById("income-val");
+        const expenseVal = document.getElementById("expense-val");
+        
+        const monthlySave = document.getElementById("monthly-save");
+        const annualSave = document.getElementById("annual-save");
+        
+        function formatINR(amount) {
+            return "₹" + amount.toLocaleString('en-IN');
+        }
+        
+        function recalculate() {
+            const income = parseInt(incomeSlider.value);
+            const expense = parseInt(expenseSlider.value);
+            
+            if (expense > income) {
+                expenseSlider.value = income;
+            }
+            
+            const currentExpense = parseInt(expenseSlider.value);
+            
+            incomeVal.textContent = formatINR(income);
+            expenseVal.textContent = formatINR(currentExpense);
+            
+            const diff = income - currentExpense;
+            monthlySave.textContent = formatINR(diff);
+            annualSave.textContent = formatINR(diff * 12);
+        }
+        
+        incomeSlider.addEventListener("input", recalculate);
+        expenseSlider.addEventListener("input", recalculate);
+        recalculate();
+        
+        // Lucide reinitialization
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+    });
+</script>
+{% endblock %}

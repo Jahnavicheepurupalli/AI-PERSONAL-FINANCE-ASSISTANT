@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); font-size: 1.25rem; margin-bottom: 0.75rem;">
+            <i data-lucide="plus-circle"></i>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px;">Add Transaction</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Record a new entry in your transaction ledger.</p>
+        
+        <!-- Voice Record Widget -->
+        <div style="margin-top: 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; border: 1px dashed var(--card-border); border-radius: 12px; padding: 1rem; background-color: rgba(255,255,255,0.01);">
+            <button type="button" onclick="startListening()" style="background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background-color: var(--input-bg); box-shadow: var(--shadow); transition: var(--transition);">
+                <i id="micIcon" data-lucide="mic" style="color: var(--accent-primary); width: 20px; height: 20px;"></i>
+            </button>
+            <span id="voiceStatus" style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">Speak: "spent 500 on Food"</span>
+        </div>
+    </div>
+
+    <form action="{{ url_for('transactions.add_transaction') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="type">Transaction Type</label>
+            <select id="type" name="type" class="form-control" required>
+                <option value="Expense">Expense (Debit)</option>
+                <option value="Income">Income (Credit)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" class="form-control" required>
+                <option value="Salary">Salary</option>
+                <option value="Food">Food & Dining</option>
+                <option value="Rent">Rent & Living</option>
+                <option value="Electricity">Electricity & Bills</option>
+                <option value="Transport">Transport</option>
+                <option value="Health">Health & Fitness</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Education">Education</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Others">Others</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <div style="position: relative;">
+                <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text-secondary);">₹</span>
+                <input type="number" id="amount" name="amount" class="form-control" step="0.01" min="0.01" required placeholder="0.00" style="padding-left: 2.25rem;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="date">Date</label>
+            <div style="position: relative;">
+                <input type="text" id="date" name="date" class="form-control" required placeholder="Select transaction date">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">Save Transaction</button>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-secondary" style="text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Include Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        flatpickr("#date", {
+            dateFormat: "Y-m-d", // standard db formatting: YYYY-MM-DD
+            allowInput: true,
+            defaultDate: new Date(),
+            theme: "dark"
+        });
+
+        // Pre-fill parameters if present in URL query
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('amount') && params.get('amount') !== '') {
+            document.getElementById('amount').value = params.get('amount');
+        }
+        if (params.has('type') && params.get('type') !== '') {
+            document.getElementById('type').value = params.get('type');
+        }
+        if (params.has('category') && params.get('category') !== '') {
+            const catVal = params.get('category');
+            const selectEl = document.getElementById('category');
+            for (let i = 0; i < selectEl.options.length; i++) {
+                if (selectEl.options[i].value.toLowerCase() === catVal.toLowerCase()) {
+                    selectEl.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+    });
+
+    let recognition = null;
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRec();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-IN';
+
+        recognition.onstart = () => {
+            document.getElementById("micIcon").style.color = "var(--accent-rose)";
+            document.getElementById("voiceStatus").textContent = "Listening... Speak now";
+            document.getElementById("voiceStatus").style.color = "var(--accent-rose)";
+        };
+
+        recognition.onresult = (event) => {
+            const text = event.results[0][0].transcript.toLowerCase();
+            document.getElementById("voiceStatus").textContent = `Heard: "${text}"`;
+            document.getElementById("voiceStatus").style.color = "var(--text-secondary)";
+            
+            // Amount parser
+            const amountMatch = text.match(/\d+/);
+            if (amountMatch) {
+                document.getElementById("amount").value = amountMatch[0];
+            }
+            
+            // Type parser
+            if (text.includes("received") || text.includes("salary") || text.includes("income") || text.includes("credit")) {
+                document.getElementById("type").value = "Income";
+            } else {
+                document.getElementById("type").value = "Expense";
+            }
+            
+            // Category parser
+            const categories = ["salary", "food", "rent", "living", "electricity", "transport", "health", "shopping", "education", "groceries"];
+            for (const cat of categories) {
+                if (text.includes(cat)) {
+                    const selectEl = document.getElementById("category");
+                    for (let i = 0; i < selectEl.options.length; i++) {
+                        const val = selectEl.options[i].value.toLowerCase();
+                        if (val.includes(cat) || cat.includes(val)) {
+                            selectEl.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            }
+            resetMicButton();
+        };
+
+        recognition.onerror = (e) => {
+            console.error(e);
+            resetMicButton();
+            document.getElementById("voiceStatus").textContent = "Mic error or timeout. Try again.";
+        };
+
+        recognition.onend = () => {
+            resetMicButton();
+        };
+    }
+
+    function startListening() {
+        if (recognition) {
+            recognition.start();
+        } else {
+            alert("Speech recognition not supported in this browser. Try Chrome or Safari.");
+        }
+    }
+
+    function resetMicButton() {
+        document.getElementById("micIcon").style.color = "var(--accent-primary)";
+        if (document.getElementById("voiceStatus").textContent === "Listening... Speak now") {
+            document.getElementById("voiceStatus").textContent = "Voice input offline";
+            document.getElementById("voiceStatus").style.color = "var(--text-muted)";
+        }
+    }
+</script>
+{% endblock %}

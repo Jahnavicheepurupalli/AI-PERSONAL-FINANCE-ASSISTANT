@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;" class="no-print">
+    <div>
+        <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="file-text" style="color: var(--accent-primary); width: 28px; height: 28px;"></i> Financial Reports
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Filter ledger details, audit balance sheets, and export custom statements.</p>
+    </div>
+    <div style="display: flex; gap: 0.75rem;">
+        <a href="{{ url_for('transactions.export_csv') }}" class="btn btn-secondary" style="width: auto; padding: 0.6rem 1.25rem; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+            <i data-lucide="download"></i> Export CSV
+        </a>
+        <button onclick="window.print()" class="btn btn-primary" style="width: auto; padding: 0.6rem 1.25rem; font-size: 0.9rem;">
+            <i data-lucide="printer"></i> Print Statement
+        </button>
+    </div>
+</div>
+
+<!-- Printable Header (Only visible on print) -->
+<div class="print-only" style="display: none; margin-bottom: 2rem;">
+    <h1 style="font-size: 2.25rem; color: #000; font-weight: 800;">WEALTHFLOW AI</h1>
+    <h2 style="font-size: 1.25rem; color: #333; margin-top: 0.25rem; border-bottom: 2px solid #333; padding-bottom: 0.5rem;">Financial Statement Report</h2>
+    <div style="margin-top: 1rem; display: flex; justify-content: space-between; font-size: 0.9rem; color: #555;">
+        <span>User Name: {{ session.get('user_name') }}</span>
+        <span>Generated: <span id="printDate"></span></span>
+    </div>
+</div>
+
+<!-- Filters Panel (no-print) -->
+<section class="card mb-2 no-print" style="padding: 1.5rem;">
+    <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 1.25rem;">Filter Ledger Data</h3>
+    
+    <form action="{{ url_for('reports') }}" method="GET" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: flex-end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="type">Transaction Type</label>
+            <select id="type" name="type" class="form-control">
+                <option value="">All Transactions</option>
+                <option value="Income" {% if type_filter == 'Income' %}selected{% endif %}>Income (Credits)</option>
+                <option value="Expense" {% if type_filter == 'Expense' %}selected{% endif %}>Expense (Debits)</option>
+            </select>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="category">Category</label>
+            <select id="category" name="category" class="form-control">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="start_date">Start Date</label>
+            <input type="text" id="start_date" name="start_date" class="form-control" value="{{ start_date or '' }}" placeholder="YYYY-MM-DD">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="end_date">End Date</label>
+            <input type="text" id="end_date" name="end_date" class="form-control" value="{{ end_date or '' }}" placeholder="YYYY-MM-DD">
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary" style="width: auto; padding: 0.8rem 1.5rem;">Apply</button>
+            <a href="{{ url_for('reports') }}" class="btn btn-secondary" style="width: auto; padding: 0.8rem 1.25rem; display: flex; align-items: center; justify-content: center;">Reset</a>
+        </div>
+    </form>
+</section>
+
+<!-- Statement Table -->
+<div class="card" style="padding: 1.75rem;">
+    {% if transactions %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>
+                        <span class="badge {% if t.type == 'Income' %}badge-income{% else %}badge-expense{% endif %}" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <i data-lucide="{% if t.type == 'Income' %}arrow-down-left{% else %}arrow-up-right{% endif %}" style="width: 12px; height: 12px;" class="no-print"></i>
+                            {{ t.type }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600;">{{ t.category }}</td>
+                    <td class="{% if t.type == 'Income' %}text-green{% else %}text-red{% endif %}" style="font-weight: 700;">
+                        {% if t.type == 'Income' %}+{% else %}-{% endif %}₹{{ "%.2f"|format(t.amount) }}
+                    </td>
+                    <td style="color: var(--text-secondary);">{{ t.date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 1rem;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background-color: rgba(255,255,255,0.02); color: var(--text-muted); font-size: 1.5rem; margin-bottom: 1rem;">
+            <i data-lucide="search" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">No Records Match Filters</h4>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 300px; margin: 0 auto;">
+            Try clearing date boundaries or choosing a different transaction type.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Print Stylesheets -->
+<style>
+@media print {
+    body {
+        background-color: #fff !important;
+        color: #000 !important;
+        font-family: Arial, sans-serif !important;
+    }
+    .app-layout {
+        display: block !important;
+    }
+    .sidebar, .mobile-nav, .no-print, .flash-messages {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        background-color: #fff !important;
+    }
+    .card {
+        background: none !important;
+        backdrop-filter: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .table-container {
+        border: none !important;
+        border-radius: 0 !important;
+    }
+    table {
+        background-color: #fff !important;
+        color: #000 !important;
+    }
+    th {
+        background-color: #eee !important;
+        color: #000 !important;
+        border-bottom: 2px solid #000 !important;
+    }
+    td {
+        border-bottom: 1px solid #ddd !important;
+        color: #000 !important;
+    }
+    .badge {
+        padding: 0 !important;
+        font-weight: bold !important;
+        background: none !important;
+    }
+    .badge-income { color: #008000 !important; }
+    .badge-expense { color: #ff0000 !important; }
+    .text-green { color: #008000 !important; }
+    .text-red { color: #ff0000 !important; }
+    
+    .print-only {
+        display: block !important;
+    }
+}
+</style>
+
+<!-- Flatpickr Date filters -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Set dynamic date in printable header
+        document.getElementById("printDate").textContent = new Date().toLocaleDateString('en-IN');
+        
+        flatpickr("#start_date", {
+            dateFormat: "Y-m-d",
+            theme: "dark"
+        });
+        flatpickr("#end_date", {
+            dateFormat: "Y-m-d",
+            theme: "dark"
+        });
+    });
+
+    function exportToCSV() {
+        let csv = [];
+        let rows = document.querySelectorAll("table tr");
+        
+        for (let i = 0; i < rows.length; i++) {
+            let row = [];
+            let cols = rows[i].querySelectorAll("td, th");
+            
+            for (let j = 0; j < cols.length; j++) {
+                let text = cols[j].innerText.trim();
+                // Escape quotes
+                text = text.replace(/"/g, '""');
+                row.push('"' + text + '"');
+            }
+            csv.push(row.join(","));
+        }
+        
+        if (csv.length <= 1) {
+            alert("No data available to export.");
+            return;
+        }
+
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csv.join("\n");
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "wealthflow_financial_statement.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+{% endblock %}

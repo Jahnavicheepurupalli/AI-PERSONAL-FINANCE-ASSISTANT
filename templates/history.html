@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card animate-fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="history" style="color: var(--accent-primary); width: 26px; height: 26px;"></i> Transaction Ledger
+            </h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">View, modify or remove records from your financial ledger.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button onclick="toggleImportDrawer()" class="btn btn-secondary" style="padding: 0.6rem 1.25rem; width: auto; font-size: 0.9rem;">
+                <i data-lucide="upload"></i> Import CSV
+            </button>
+            <button onclick="window.print()" class="btn btn-secondary" style="padding: 0.6rem 1.25rem; width: auto; font-size: 0.9rem;">
+                <i data-lucide="printer"></i> Print Statement
+            </button>
+            <a href="{{ url_for('transactions.add_transaction') }}" class="btn btn-primary" style="padding: 0.6rem 1.25rem; width: auto; font-size: 0.9rem;">
+                <i data-lucide="plus"></i> New Transaction
+            </a>
+        </div>
+    </div>
+
+    <!-- Import CSV Drawer -->
+    <div id="importDrawer" class="card" style="display: none; padding: 1.5rem; margin-bottom: 1.5rem; border-color: var(--accent-primary); background-color: var(--input-bg);">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem;">Import Ledger Transactions</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1rem;">
+            Upload a CSV file containing at least the following headers: <strong>type, category, amount, date</strong>.
+        </p>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <input type="file" id="csvFileInput" accept=".csv" class="form-control" style="max-width: 350px;">
+            <button onclick="uploadCSV()" class="btn btn-primary" style="width: auto; padding: 0.75rem 1.5rem;">
+                Upload & Process
+            </button>
+        </div>
+        <div id="importStatus" style="margin-top: 0.75rem; font-size: 0.9rem; font-weight: 600;"></div>
+    </div>
+
+    {% if transactions %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th style="text-align: right;" class="no-print">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>
+                        <span class="badge {% if t.type == 'Income' %}badge-income{% else %}badge-expense{% endif %}" style="display: inline-flex; align-items: center; gap: 0.25rem;">
+                            <i data-lucide="{% if t.type == 'Income' %}arrow-down-left{% else %}arrow-up-right{% endif %}" style="width: 12px; height: 12px;"></i>
+                            {{ t.type }}
+                        </span>
+                    </td>
+                    <td style="font-weight: 600;">{{ t.category }}</td>
+                    <td class="{% if t.type == 'Income' %}text-green{% else %}text-red{% endif %}" style="font-weight: 700;">
+                        {% if t.type == 'Income' %}+{% else %}-{% endif %}₹{{ "%.2f"|format(t.amount) }}
+                    </td>
+                    <td style="color: var(--text-secondary);">{{ t.date }}</td>
+                    <td class="no-print">
+                        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                            <a href="{{ url_for('transactions.edit_transaction', id=t.id) }}" class="btn btn-secondary" style="padding: 0.4rem 0.75rem; width: auto; font-size: 0.8rem; border-radius: 8px;" title="Edit Entry">
+                                <i data-lucide="edit-2" style="width: 14px; height: 14px;"></i>
+                            </a>
+                            <form action="{{ url_for('transactions.delete_transaction', id=t.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this transaction?');" style="margin: 0; display: inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.75rem; width: auto; font-size: 0.8rem; border-radius: 8px;" title="Delete Entry">
+                                    <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem 1rem;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background-color: rgba(255,255,255,0.02); color: var(--text-muted); font-size: 1.5rem; margin-bottom: 1rem;">
+            <i data-lucide="inbox" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">Ledger is Empty</h4>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 320px; margin: 0 auto 1.5rem;">
+            You haven't recorded any expenses or income yet.
+        </p>
+        <a href="{{ url_for('transactions.add_transaction') }}" class="btn btn-primary" style="width: auto; padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+            <i data-lucide="plus"></i> Add Transaction
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function toggleImportDrawer() {
+        const drawer = document.getElementById("importDrawer");
+        drawer.style.display = drawer.style.display === "none" ? "block" : "none";
+    }
+
+    function uploadCSV() {
+        const fileInput = document.getElementById("csvFileInput");
+        const statusDiv = document.getElementById("importStatus");
+        
+        if (fileInput.files.length === 0) {
+            statusDiv.style.color = "var(--accent-rose)";
+            statusDiv.textContent = "Please select a CSV file first.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        statusDiv.style.color = "var(--text-secondary)";
+        statusDiv.textContent = "Processing ledger file...";
+
+        fetch("/api/import-csv", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                statusDiv.style.color = "var(--accent-emerald)";
+                statusDiv.textContent = `Successfully imported ${data.count} transactions! Reloading ledger...`;
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                statusDiv.style.color = "var(--accent-rose)";
+                statusDiv.textContent = data.error || "Failed to process CSV file.";
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            statusDiv.style.color = "var(--accent-rose)";
+            statusDiv.textContent = "Server communication error.";
+        });
+    }
+</script>
+{% endblock %}

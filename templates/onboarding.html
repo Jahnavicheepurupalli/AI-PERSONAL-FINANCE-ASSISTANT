@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block guest_content %}
+<div class="card" style="width: 100%; max-width: 500px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 14px; background: rgba(59, 130, 246, 0.08); color: var(--accent-primary); margin-bottom: 1.25rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 32px; height: 32px; color: var(--accent-primary);">
+                <rect x="2" y="4" width="20" height="16" rx="4" />
+                <circle cx="15" cy="12" r="2" />
+                <path d="M2 10h12M7 15v-3M10 15v-5" />
+            </svg>
+        </div>
+        <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px;">{{ t('onboarding_title') }}</h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 0.25rem;">
+            Let's configure your starting balance and initial budget limits.
+        </p>
+    </div>
+
+    <form action="{{ url_for('dashboard.onboarding') }}" method="POST" id="onboarding-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Step 1: Starting Capital -->
+        <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--card-border); padding-bottom: 1.5rem;">
+            <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-primary);">
+                <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: rgba(59, 130, 246, 0.15); font-size: 0.8rem; font-weight: 700;">1</span>
+                Initial Wallet Balance
+            </h3>
+            <div class="form-group">
+                <label for="starting_balance">{{ t('starting_funds') }}</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text-secondary);">₹</span>
+                    <input type="number" step="0.01" min="0" id="starting_balance" name="starting_balance" class="form-control" placeholder="0.00" style="padding-left: 2.25rem;" required>
+                </div>
+                <small style="color: var(--text-muted); display: block; margin-top: 0.4rem;">
+                    This amount will be logged as your initial cash reserves.
+                </small>
+            </div>
+        </div>
+
+        <!-- Step 2: Budgets Configuration -->
+        <div style="margin-bottom: 2rem;">
+            <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; color: var(--accent-purple);">
+                <span style="display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: rgba(139, 92, 246, 0.15); font-size: 0.8rem; font-weight: 700;">2</span>
+                Set Monthly Budgets
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                Optional: Establish spending caps for your frequent categories to track health indices.
+            </p>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="budget_food">🍔 Food & Dining</label>
+                    <input type="number" step="0.01" min="0" id="budget_food" name="budget_food" class="form-control" placeholder="Limit (₹)">
+                </div>
+                <div class="form-group">
+                    <label for="budget_rent">🏠 Rent & Bills</label>
+                    <input type="number" step="0.01" min="0" id="budget_rent" name="budget_rent" class="form-control" placeholder="Limit (₹)">
+                </div>
+                <div class="form-group">
+                    <label for="budget_entertainment">🎬 Entertainment</label>
+                    <input type="number" step="0.01" min="0" id="budget_entertainment" name="budget_entertainment" class="form-control" placeholder="Limit (₹)">
+                </div>
+                <div class="form-group">
+                    <label for="budget_shopping">🛍️ Shopping</label>
+                    <input type="number" step="0.01" min="0" id="budget_shopping" name="budget_shopping" class="form-control" placeholder="Limit (₹)">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            {{ t('complete_setup') }} <i data-lucide="sparkles"></i>
+        </button>
+    </form>
+</div>
+{% endblock %}

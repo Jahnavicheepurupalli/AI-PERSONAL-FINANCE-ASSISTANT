@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); color: var(--accent-primary); font-size: 1.25rem; margin-bottom: 0.75rem;">
+            <i data-lucide="edit-3"></i>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px;">Edit Transaction</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Modify an existing ledger entry details.</p>
+    </div>
+
+    <form action="{{ url_for('transactions.edit_transaction', id=transaction.id) }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="type">Transaction Type</label>
+            <select id="type" name="type" class="form-control" required>
+                <option value="Expense" {% if transaction.type=='Expense' %}selected{% endif %}>Expense (Debit)</option>
+                <option value="Income" {% if transaction.type=='Income' %}selected{% endif %}>Income (Credit)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category" class="form-control" value="{{ transaction.category }}" required placeholder="e.g. Food, Salary">
+        </div>
+
+        <div class="form-group">
+            <label for="amount">Amount (₹)</label>
+            <div style="position: relative;">
+                <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text-secondary);">₹</span>
+                <input type="number" step="0.01" min="0.01" id="amount" name="amount" class="form-control" value="{{ transaction.amount }}" required style="padding-left: 2.25rem;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input type="text" id="date" name="date" class="form-control" value="{{ transaction.date }}" required>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('transactions.history') }}" class="btn btn-secondary" style="text-align: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<!-- Include Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        flatpickr("#date", {
+            dateFormat: "Y-m-d", // YYYY-MM-DD
+            allowInput: true,
+            defaultDate: "{{ transaction.date }}",
+            theme: "dark"
+        });
+    });
+</script>
+{% endblock %}

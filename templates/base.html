@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthFlow AI | Premium Personal Finance</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="{% if session.get('theme') == 'light' %}light-theme{% endif %} animate-fade-in">
+    {% if session.get('user_id') and request.endpoint != 'dashboard.onboarding' %}
+    <div class="app-layout">
+        <!-- Desktop Sidebar -->
+        <aside class="sidebar">
+            <div class="brand" style="display: flex; align-items: center; gap: 0.5rem; font-weight: 800;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; color: var(--accent-primary);">
+                    <rect x="2" y="4" width="20" height="16" rx="4" />
+                    <circle cx="15" cy="12" r="2" />
+                    <path d="M2 10h12M7 15v-3M10 15v-5" />
+                </svg>
+                <span>WealthFlow<span style="color: var(--accent-purple);">AI</span></span>
+            </div>
+            
+            <div style="padding: 0 1.25rem; margin-bottom: 1.25rem;" class="no-print">
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <div style="position: relative; flex: 1;">
+                        <i data-lucide="search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-secondary); pointer-events: none;"></i>
+                        <input type="text" id="globalSearchInput" placeholder="Search ledger..." onkeyup="filterLedgerSearch(event)" style="width: 100%; padding: 0.45rem 0.5rem 0.45rem 2.25rem; border-radius: 8px; border: 1px solid var(--card-border); background-color: var(--input-bg); color: var(--text-primary); font-family: inherit; font-size: 0.85rem;">
+                    </div>
+                    <button type="button" onclick="startGlobalVoiceInput()" style="background: none; border: 1px solid var(--card-border); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background-color: var(--input-bg); color: var(--accent-primary);" title="Voice Expense Entry">
+                        <i id="globalMicIcon" data-lucide="mic" style="width: 16px; height: 16px;"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <a href="{{ url_for('dashboard.dashboard') }}" class="menu-item {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>{{ t('dashboard') }}</span>
+                </a>
+                <a href="{{ url_for('transactions.add_transaction') }}" class="menu-item {% if request.endpoint == 'transactions.add_transaction' %}active{% endif %}">
+                    <i data-lucide="plus-circle"></i>
+                    <span>{{ t('add_transaction') }}</span>
+                </a>
+                <a href="{{ url_for('transactions.history') }}" class="menu-item {% if request.endpoint == 'transactions.history' or request.endpoint == 'transactions.edit_transaction' %}active{% endif %}">
+                    <i data-lucide="history"></i>
+                    <span>{{ t('history') }}</span>
+                </a>
+                <a href="{{ url_for('analytics.analytics') }}" class="menu-item {% if request.endpoint == 'analytics.analytics' %}active{% endif %}">
+                    <i data-lucide="pie-chart"></i>
+                    <span>{{ t('analytics') }}</span>
+                </a>
+                <a href="{{ url_for('ai.ai_assistant') }}" class="menu-item {% if request.endpoint == 'ai.ai_assistant' %}active{% endif %}">
+                    <i data-lucide="bot"></i>
+                    <span>{{ t('ai_assistant') }}</span>
+                </a>
+                <a href="{{ url_for('reports') }}" class="menu-item {% if request.endpoint == 'reports' %}active{% endif %}">
+                    <i data-lucide="file-text"></i>
+                    <span>{{ t('reports') }}</span>
+                </a>
+                <a href="{{ url_for('recurring.savings_goals') }}" class="menu-item {% if request.endpoint == 'recurring.savings_goals' %}active{% endif %}">
+                    <i data-lucide="target"></i>
+                    <span>{{ t('savings_goals') }}</span>
+                </a>
+                <a href="{{ url_for('recurring.regular_payments') }}" class="menu-item {% if request.endpoint == 'recurring.regular_payments' %}active{% endif %}">
+                    <i data-lucide="calendar-clock"></i>
+                    <span>{{ t('regular_payments') }}</span>
+                </a>
+                <a href="{{ url_for('recurring.calendar') }}" class="menu-item {% if request.endpoint == 'recurring.calendar' %}active{% endif %}">
+                    <i data-lucide="calendar"></i>
+                    <span>{{ t('calendar') }}</span>
+                </a>
+            </nav>
+            
+            <div class="menu-footer">
+                <!-- Notification Bell Button -->
+                <button onclick="toggleNotificationDrawer()" class="menu-item" style="background: none; border: none; width: 100%; cursor: pointer; text-align: left; font-family: inherit; font-size: inherit; position: relative;">
+                    <i data-lucide="bell"></i>
+                    <span>{{ t('notifications') }}</span>
+                    {% if global_notifications %}
+                    <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background-color: var(--accent-rose); color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800;">
+                        {{ global_notifications | length }}
+                    </span>
+                    {% endif %}
+                </button>
+                <!-- Theme Toggle Button -->
+                <button onclick="toggleGlobalTheme()" class="menu-item" style="background: none; border: none; width: 100%; cursor: pointer; text-align: left; font-family: inherit; font-size: inherit;">
+                    <i data-lucide="sun" class="sun-icon-el" style="display: {% if session.get('theme') == 'light' %}none{% else %}inline-block{% endif %};"></i>
+                    <i data-lucide="moon" class="moon-icon-el" style="display: {% if session.get('theme') == 'light' %}inline-block{% else %}none{% endif %};"></i>
+                    <span>Theme</span>
+                </button>
+                <a href="{{ url_for('settings.settings') }}" class="menu-item {% if request.endpoint == 'settings.settings' %}active{% endif %}">
+                    <i data-lucide="settings"></i>
+                    <span>{{ t('settings') }}</span>
+                </a>
+                <a href="{{ url_for('settings.help_center') }}" class="menu-item {% if request.endpoint == 'settings.help_center' %}active{% endif %}">
+                    <i data-lucide="help-circle"></i>
+                    <span>{{ t('help_center') }}</span>
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="menu-item">
+                    <i data-lucide="log-out"></i>
+                    <span>{{ t('logout') }}</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Mobile Bottom Nav -->
+        <nav class="mobile-nav">
+            <a href="{{ url_for('dashboard.dashboard') }}" class="mobile-nav-item {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Home</span>
+            </a>
+            <a href="{{ url_for('transactions.add_transaction') }}" class="mobile-nav-item {% if request.endpoint == 'transactions.add_transaction' %}active{% endif %}">
+                <i data-lucide="plus-circle"></i>
+                <span>Add</span>
+            </a>
+            <a href="{{ url_for('ai.ai_assistant') }}" class="mobile-nav-item {% if request.endpoint == 'ai.ai_assistant' %}active{% endif %}">
+                <i data-lucide="bot"></i>
+                <span>AI Chat</span>
+            </a>
+            <a href="{{ url_for('analytics.analytics') }}" class="mobile-nav-item {% if request.endpoint == 'analytics.analytics' %}active{% endif %}">
+                <i data-lucide="pie-chart"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="{{ url_for('settings.settings') }}" class="mobile-nav-item {% if request.endpoint == 'settings.settings' %}active{% endif %}">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="container animate-fade-in">
+                <!-- Flash messages -->
+                <div class="flash-messages">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="flash-message {{ category }}">
+                                    {% if category == 'success' %}
+                                        <i data-lucide="check-circle" class="text-green"></i>
+                                    {% else %}
+                                        <i data-lucide="alert-triangle" class="text-red"></i>
+                                    {% endif %}
+                                    <span>{{ message }}</span>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+    <!-- Simple Centered Layout for Login, Signup, Onboarding, Landing -->
+    <div style="min-height: 100vh; display: flex; flex-direction: column; background-color: var(--bg-color); width: 100%;" class="animate-fade-in">
+        <div class="{% if request.endpoint != 'auth.index' %}container{% endif %}" style="flex: 1; {% if request.endpoint != 'auth.index' %}padding: 2rem 1rem; display: flex; flex-direction: column; justify-content: center; align-items: center;{% else %}width: 100%;{% endif %}">
+            <div class="flash-messages" style="width: 100%; max-width: 450px;">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {% if category == 'success' %}
+                                    <i data-lucide="check-circle" class="text-green"></i>
+                                {% else %}
+                                    <i data-lucide="alert-triangle" class="text-red"></i>
+                                {% endif %}
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+            
+            {% block guest_content %}{% endblock %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+        
+        // Auto dismiss flash messages after 4 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.flash-message');
+            alerts.forEach(function(alert) {
+                alert.style.transition = 'opacity 0.5s ease';
+                alert.style.opacity = '0';
+                setTimeout(() => alert.remove(), 500);
+            });
+        }, 4000);
+
+        function toggleGlobalTheme() {
+            const isLight = document.body.classList.contains("light-theme");
+            const targetTheme = isLight ? "dark" : "light";
+            const csrfToken = "{{ csrf_token() }}";
+            
+            fetch("{{ url_for('settings.update_theme') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ theme: targetTheme })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const sunIcon = document.querySelector(".sun-icon-el");
+                    const moonIcon = document.querySelector(".moon-icon-el");
+                    
+                    if (targetTheme === "light") {
+                        document.body.classList.add("light-theme");
+                        if (sunIcon) sunIcon.style.display = "none";
+                        if (moonIcon) moonIcon.style.display = "inline-block";
+                    } else {
+                        document.body.classList.remove("light-theme");
+                        if (sunIcon) sunIcon.style.display = "inline-block";
+                        if (moonIcon) moonIcon.style.display = "none";
+                    }
+                    
+                    // Fire a custom event to notify charts or components
+                    window.dispatchEvent(new Event('themeChanged'));
+                }
+            });
+        }
+
+        function filterLedgerSearch(event) {
+            const input = document.getElementById("globalSearchInput");
+            const filter = input.value.toLowerCase();
+            const table = document.querySelector("table");
+            if (table) {
+                const rows = table.querySelectorAll("tbody tr");
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(filter) ? "" : "none";
+                });
+            } else {
+                if (event && event.key === "Enter") {
+                    window.location.href = `{{ url_for('transactions.history') }}?q=${encodeURIComponent(input.value)}`;
+                }
+            }
+        }
+        function toggleNotificationDrawer() {
+            const drawer = document.getElementById("notifDrawer");
+            const overlay = document.getElementById("notifOverlay");
+            const isHidden = drawer.style.display === "none";
+            drawer.style.display = isHidden ? "flex" : "none";
+            overlay.style.display = isHidden ? "block" : "none";
+        }
+
+        let globalRecognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            globalRecognition = new SpeechRec();
+            globalRecognition.continuous = false;
+            globalRecognition.interimResults = false;
+            globalRecognition.lang = 'en-IN';
+
+            globalRecognition.onstart = () => {
+                const icon = document.getElementById("globalMicIcon");
+                if (icon) icon.style.color = "var(--accent-rose)";
+            };
+
+            globalRecognition.onresult = (event) => {
+                const text = event.results[0][0].transcript.toLowerCase();
+                
+                const amountMatch = text.match(/\d+/);
+                const amount = amountMatch ? amountMatch[0] : "";
+                
+                let type = "Expense";
+                if (text.includes("received") || text.includes("salary") || text.includes("income") || text.includes("credit")) {
+                    type = "Income";
+                }
+                
+                let category = "";
+                const categories = ["salary", "food", "rent", "living", "electricity", "transport", "health", "shopping", "education", "groceries"];
+                for (const cat of categories) {
+                    if (text.includes(cat)) {
+                        category = cat.charAt(0).toUpperCase() + cat.slice(1);
+                        break;
+                    }
+                }
+                
+                window.location.href = `{{ url_for('transactions.add_transaction') }}?amount=${amount}&category=${category}&type=${type}`;
+            };
+
+            globalRecognition.onerror = () => {
+                resetGlobalMic();
+            };
+
+            globalRecognition.onend = () => {
+                resetGlobalMic();
+            };
+        }
+
+        function startGlobalVoiceInput() {
+            if (globalRecognition) {
+                globalRecognition.start();
+            } else {
+                alert("Speech recognition is not supported in this browser. Try Chrome/Safari.");
+            }
+        }
+
+        function resetGlobalMic() {
+            const icon = document.getElementById("globalMicIcon");
+            if (icon) icon.style.color = "var(--accent-primary)";
+        }
+    </script>
+    
+    <!-- Notification Drawer Overlay -->
+    <div id="notifOverlay" onclick="toggleNotificationDrawer()" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 1001; backdrop-filter: blur(8px);"></div>
+    <div id="notifDrawer" class="card" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); max-height: 80vh; width: 480px; max-width: 90vw; border-radius: 24px; border: 1px solid var(--card-border); z-index: 1002; padding: 2rem; background-color: var(--dialog-bg); box-shadow: 0 20px 50px rgba(0,0,0,0.6); overflow: hidden; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-shrink: 0;">
+            <h3 style="font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="bell" style="color: var(--accent-primary); width: 22px; height: 22px;"></i>
+                <span>{% if current_lang == 'te' %}వ్యవస్థ నోటిఫికేషన్లు{% else %}System Alerts{% endif %}</span>
+            </h3>
+            <button onclick="toggleNotificationDrawer()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background-color: var(--input-bg);">
+                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+            </button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; flex: 1; padding-right: 0.5rem; padding-bottom: 0.5rem;">
+            {% if global_notifications %}
+                {% for notif in global_notifications %}
+                <div style="padding: 1rem 1.25rem; border-radius: 16px; border-left: 4px solid {% if notif.type == 'error' %}var(--accent-rose){% elif notif.type == 'success' %}var(--accent-emerald){% else %}#f59e0b{% endif %}; background-color: var(--input-bg); font-size: 0.85rem; line-height: 1.4; display: flex; flex-direction: column; gap: 0.4rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.25rem;">
+                        <span style="font-weight: 700; color: {% if notif.type == 'error' %}var(--accent-rose){% elif notif.type == 'success' %}var(--accent-emerald){% else %}#f59e0b{% endif %}; text-transform: uppercase;">
+                            {{ notif.category }}
+                        </span>
+                        <span>{{ notif.date }} &bull; {{ notif.time }}</span>
+                    </div>
+                    <div style="font-size: 0.9rem; font-weight: 600; color: var(--text-primary);">
+                        {{ notif.text }}
+                    </div>
+                    {% if notif.related %}
+                    <div style="font-size: 0.78rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.25rem;">
+                        <i data-lucide="link" style="width: 12px; height: 12px; color: var(--accent-primary);"></i>
+                        <span>Related: <strong style="color: var(--text-primary);">{{ notif.related }}</strong></span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; margin-top: 3rem; color: var(--text-muted);">
+                    <i data-lucide="bell-off" style="width: 36px; height: 36px; margin-bottom: 0.5rem; display: block; margin-left: auto; margin-right: auto; color: var(--text-muted);"></i>
+                    <p style="font-size: 0.9rem;">No pending alerts.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

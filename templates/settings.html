@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-2">
+    <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 0.5rem;">
+        <i data-lucide="settings" style="color: var(--accent-primary); width: 28px; height: 28px;"></i> {{ t('settings') }}
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.95rem;">Manage credentials, display parameters, and space data sheets.</p>
+</div>
+
+<div class="card" style="max-width: 650px; margin: 2rem auto; padding: 2rem;">
+    <!-- Profile Avatar Card -->
+    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--card-border);">
+        <div class="avatar-badge">
+            {{ user.name[0] | upper }}
+        </div>
+        <div>
+            <h3 style="font-size: 1.15rem; font-weight: 700;">{{ user.name }}</h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.15rem;">{{ user.email }}</p>
+            <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">Workspace Active Since: {{ user.created_at or 'July 2026' }}</p>
+        </div>
+    </div>
+
+    <!-- Tabs Header -->
+    <div class="tabs-header" style="margin-bottom: 1.5rem;">
+        <button class="tab-btn active" onclick="switchTab('tab-profile', this)">
+            <i data-lucide="user" style="width: 16px; height: 16px; display: inline; vertical-align: middle; margin-right: 0.25rem;"></i> {{ t('profile') }}
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-preferences', this)">
+            <i data-lucide="sliders" style="width: 16px; height: 16px; display: inline; vertical-align: middle; margin-right: 0.25rem;"></i> {{ t('preferences') }}
+        </button>
+        <button class="tab-btn" style="color: var(--accent-rose);" onclick="switchTab('tab-danger', this)">
+            <i data-lucide="alert-triangle" style="width: 16px; height: 16px; display: inline; vertical-align: middle; margin-right: 0.25rem;"></i> {{ t('danger_zone_title') }}
+        </button>
+    </div>
+
+    <!-- Tab Content: Profile Settings -->
+    <div id="tab-profile" class="tab-content active">
+        <form action="{{ url_for('settings.settings') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="update_profile">
+            
+            <div class="form-group">
+                <label for="name">{{ t('full_name') }}</label>
+                <input type="text" id="name" name="name" class="form-control" value="{{ user.name }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">{{ t('email') }}</label>
+                <input type="email" id="email" class="form-control" value="{{ user.email }}" disabled style="opacity: 0.6; cursor: not-allowed;">
+            </div>
+            
+            <div class="form-group">
+                <label for="new_password">{{ t('change_password') }}</label>
+                <input type="password" id="new_password" name="new_password" class="form-control" placeholder="Enter new password (optional)" pattern="(?=.*[!@#$%^&*()]).{8,}" title="Must contain at least 8 characters and 1 special character (!@#$%^&*())">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                {{ t('save_changes') }} <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Tab Content: Preferences -->
+    <div id="tab-preferences" class="tab-content">
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="form-group">
+                <label for="preferred_language">Preferred Language (భాష / भाषा)</label>
+                <select id="preferred_language" class="form-control" onchange="changeLanguage(this)" style="max-width: 300px;">
+                    <option value="en" {% if current_lang == 'en' %}selected{% endif %}>English</option>
+                    <option value="te" {% if current_lang == 'te' %}selected{% endif %}>తెలుగు (Telugu)</option>
+                    <option value="hi" {% if current_lang == 'hi' %}selected{% endif %}>हिंदी (Hindi)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="preferred_theme">Theme Mode</label>
+                <select id="preferred_theme" class="form-control" onchange="changeTheme(this)" style="max-width: 300px;">
+                    <option value="dark" {% if session.get('theme') == 'dark' %}selected{% endif %}>Dark Mode (Default)</option>
+                    <option value="light" {% if session.get('theme') == 'light' %}selected{% endif %}>Light Mode</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="currency">{{ t('primary_currency') }}</label>
+                <select id="currency" class="form-control" style="max-width: 300px;">
+                    <option value="INR">INR (₹) - Indian Rupee</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Content: Danger Zone -->
+    <div id="tab-danger" class="tab-content">
+        <div style="border: 1px solid rgba(244, 63, 94, 0.2); border-radius: 12px; padding: 1.5rem; background-color: rgba(244, 63, 94, 0.03); display: flex; flex-direction: column; gap: 1.5rem;">
+            <div>
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--accent-rose); display: flex; align-items: center; gap: 0.35rem;">
+                    <i data-lucide="refresh-cw" style="width: 18px; height: 18px;"></i> {{ t('reset_ledger') }}
+                </h4>
+                <form action="{{ url_for('settings.settings') }}" method="POST" onsubmit="return confirm('WARNING: Are you sure you want to permanently clear all transactions and budgets? This cannot be undone.');" style="margin-top: 0.75rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="reset_data">
+                    <button type="submit" class="btn btn-danger" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.85rem;">
+                        {{ t('reset_ledger') }}
+                    </button>
+                </form>
+            </div>
+            
+            <hr style="border: 0; border-top: 1px solid var(--card-border);">
+            
+            <div>
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: var(--accent-rose); display: flex; align-items: center; gap: 0.35rem;">
+                    <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i> {{ t('delete_account') }}
+                </h4>
+                <form action="{{ url_for('settings.settings') }}" method="POST" onsubmit="return confirm('CRITICAL WARNING: Are you sure you want to delete your entire account? This will erase all your financial data forever. This action is irreversible.');" style="margin-top: 0.75rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="delete_account">
+                    <button type="submit" class="btn btn-danger" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.85rem;">
+                        {{ t('delete_account') }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId, button) {
+        document.querySelectorAll('.tab-content').forEach(function(content) {
+            content.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(function(btn) {
+            btn.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+        button.classList.add('active');
+    }
+
+    function changeLanguage(selectEl) {
+        const selectedLang = selectEl.value;
+        const csrfToken = "{{ csrf_token() }}";
+        fetch("{{ url_for('settings.update_language') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({ language: selectedLang })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            }
+        });
+    }
+
+    function changeTheme(selectEl) {
+        const selectedTheme = selectEl.value;
+        const csrfToken = "{{ csrf_token() }}";
+        fetch("{{ url_for('settings.update_theme') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify({ theme: selectedTheme })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (selectedTheme === "light") {
+                    document.body.classList.add("light-theme");
+                } else {
+                    document.body.classList.remove("light-theme");
+                }
+                
+                // Toggle navbar sun/moon icons
+                const sunIcon = document.querySelector(".sun-icon-el");
+                const moonIcon = document.querySelector(".moon-icon-el");
+                if (selectedTheme === "light") {
+                    if (sunIcon) sunIcon.style.display = "none";
+                    if (moonIcon) moonIcon.style.display = "inline-block";
+                } else {
+                    if (sunIcon) sunIcon.style.display = "inline-block";
+                    if (moonIcon) moonIcon.style.display = "none";
+                }
+                
+                window.dispatchEvent(new Event('themeChanged'));
+            }
+        });
+    }
+</script>
+{% endblock %}

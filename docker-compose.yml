@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: wealthflow_db
+    environment:
+      POSTGRES_USER: wealth_user
+      POSTGRES_PASSWORD: wealth_secure_pass_1234
+      POSTGRES_DB: wealthflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    container_name: wealthflow_web
+    command: gunicorn --bind 0.0.0.0:5001 app:app
+    volumes:
+      - .:/app
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=postgresql://wealth_user:wealth_secure_pass_1234@db:5432/wealthflow
+      - SECRET_KEY=loan_app_2026_secure_key_12345
+      - GROQ_API_KEY=gsk_....
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

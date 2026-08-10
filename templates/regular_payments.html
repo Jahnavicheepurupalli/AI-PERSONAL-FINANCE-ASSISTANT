@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-2" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h2 style="font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="calendar-clock" style="color: var(--accent-rose); width: 28px; height: 28px;"></i> 
+            {% if current_lang == 'te' %}క్రమబద్ధమైన చెల్లింపులు{% else %}Regular Payments{% endif %}
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            {% if current_lang == 'te' %}మీ క్రమబద్ధమైన బిల్లులు మరియు సబ్‌స్క్రిప్షన్‌లను ఇక్కడే నిర్వహించండి.{% else %}Manage upcoming utility bills, active regular payments, and due dates.{% endif %}
+        </p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: flex-start;" class="mt-2">
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Bill Reminders -->
+        <div class="card" style="padding: 1.75rem;">
+            <h3 style="font-size: 1.2rem; font-weight: 750; margin-bottom: 1.25rem;">
+                {% if current_lang == 'te' %}రాబోయే చెల్లింపులు{% else %}Upcoming Payments{% endif %}
+            </h3>
+            
+            {% if bills %}
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>{% if current_lang == 'te' %}శీర్షిక{% else %}Title{% endif %}</th>
+                            <th>{% if current_lang == 'te' %}మొత్తం{% else %}Amount{% endif %}</th>
+                            <th>{% if current_lang == 'te' %}తరచుదనం{% else %}Frequency{% endif %}</th>
+                            <th>{% if current_lang == 'te' %}నిर्णీత తేదీ{% else %}Next Due Date{% endif %}</th>
+                            <th>{% if current_lang == 'te' %}స్థితి{% else %}Status{% endif %}</th>
+                            <th>{% if current_lang == 'te' %}చర్యలు{% else %}Actions{% endif %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in bills %}
+                        <tr>
+                            <td style="font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                <i data-lucide="{% if bill.is_subscription %}repeat{% else %}file-text{% endif %}" style="width: 16px; height: 16px; color: {% if bill.is_subscription %}var(--accent-purple){% else %}var(--accent-rose){% endif %};"></i>
+                                {{ bill.title }}
+                            </td>
+                            <td style="font-weight: 700; color: var(--accent-rose);">₹{{ "%.2f"|format(bill.amount) }}</td>
+                            <td><span class="badge" style="text-transform: capitalize;">{{ bill.frequency }}</span></td>
+                            <td style="color: var(--text-secondary);">{{ bill.due_date }}</td>
+                            <td>
+                                <span class="badge {% if bill.status == 'paid' %}badge-income{% else %}badge-expense{% endif %}" style="text-transform: uppercase; font-size: 0.75rem;">
+                                    {{ bill.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    {% if bill.status == 'unpaid' %}
+                                    <form action="{{ url_for('recurring.regular_payments') }}" method="POST" style="margin-bottom: 0;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="pay">
+                                        <input type="hidden" name="bill_id" value="{{ bill.id }}">
+                                        <button type="submit" class="btn btn-primary" style="width: auto; padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                                            {% if current_lang == 'te' %}చెల్లించబడింది{% else %}Mark Paid{% endif %}
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    <form action="{{ url_for('recurring.regular_payments') }}" method="POST" onsubmit="return confirm('Remove this payment tracker?');" style="margin-bottom: 0;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="delete">
+                                        <input type="hidden" name="bill_id" value="{{ bill.id }}">
+                                        <button type="submit" style="background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                                            <i data-lucide="trash" style="width: 14px; height: 14px;"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 3rem 1rem;">
+                <p style="color: var(--text-secondary);">
+                    {% if current_lang == 'te' %}ఎటువంటి చెల్లింపులు నమోదు కాలేదు.{% else %}No regular payments or subscription trackers configured.{% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Automatic Subscription Detection Engine -->
+        <div class="card" style="padding: 1.75rem; border-color: rgba(139, 92, 246, 0.15); background-color: rgba(139, 92, 246, 0.01);">
+            <h3 style="font-size: 1.1rem; font-weight: 750; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="sparkles" style="color: var(--accent-purple); width: 20px; height: 20px;"></i>
+                {% if current_lang == 'te' %}స్మార్ట్ పేమెంట్ డిటెక్షన్ ఇంజిన్{% else %}AI Payment Detection Engine{% endif %}
+            </h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.25rem;">
+                {% if current_lang == 'te' %}మేము మీ లావాదేవీలను విశ్లేషించి పునరావృతమయ్యే చెల్లింపులను గుర్తించాము.{% else %}We have analyzed your past ledger transactions to check for repeating monthly or weekly cycles.{% endif %}
+            </p>
+
+            {% if detected_subscriptions %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for sub in detected_subscriptions %}
+                <div style="display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--card-border); border-radius: 10px; padding: 0.85rem 1.1rem; background-color: var(--input-bg);">
+                    <div>
+                        <h4 style="font-size: 0.95rem; font-weight: 700;">{{ sub.category }}</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.15rem;">
+                            {% if current_lang == 'te' %}{{ sub.count }} సార్లు పునరావృతమైంది.{% else %}Occurred {{ sub.count }} times. Interval: Monthly cycle.{% endif %}
+                        </p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="font-weight: 700; color: var(--accent-rose);">₹{{ "%.2f"|format(sub.avg_amount) }}</span>
+                        <form action="{{ url_for('recurring.regular_payments') }}" method="POST" style="margin-bottom: 0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="action" value="create">
+                            <input type="hidden" name="title" value="{{ sub.category }} Payment">
+                            <input type="hidden" name="amount" value="{{ sub.avg_amount }}">
+                            <input type="hidden" name="frequency" value="monthly">
+                            <input type="hidden" name="due_date" value="{{ next_month_date }}">
+                            <input type="hidden" name="is_subscription" value="1">
+                            <button type="submit" class="btn btn-secondary" style="width: auto; padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+                                {% if current_lang == 'te' %}ట్రాకర్ జోడించు{% else %}Add Tracker{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 0;">
+                {% if current_lang == 'te' %}ఎటువంటి పునరావృతమయ్యే చెల్లింపులు లభించలేదు.{% else %}No recurring spending cycles detected in your recent transaction history.{% endif %}
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Create Bill Reminder -->
+    <div class="card" style="padding: 1.75rem;">
+        <h3 style="font-size: 1.2rem; font-weight: 750; margin-bottom: 1.5rem;">
+            {% if current_lang == 'te' %}కొత్త చెల్లింపు{% else %}New Payment{% endif %}
+        </h3>
+        <form action="{{ url_for('recurring.regular_payments') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <label for="bill_title">{% if current_lang == 'te' %}పేరు / శీర్షిక{% else %}Payment Name / Title{% endif %}</label>
+                <input type="text" id="bill_title" name="title" class="form-control" placeholder="e.g. Netflix subscription, Power bill" required>
+            </div>
+            <div class="form-group">
+                <label for="bill_amount">{% if current_lang == 'te' %}మొత్తం (₹){% else %}Bill Amount (₹){% endif %}</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--text-secondary);">₹</span>
+                    <input type="number" step="0.01" min="1" id="bill_amount" name="amount" class="form-control" placeholder="0.00" style="padding-left: 2.25rem;" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="bill_frequency">{% if current_lang == 'te' %}తరచుదనం{% else %}Frequency{% endif %}</label>
+                <select id="bill_frequency" name="frequency" class="form-control">
+                    <option value="weekly">{% if current_lang == 'te' %}వారానికోసారి{% else %}Weekly{% endif %}</option>
+                    <option value="monthly" selected>{% if current_lang == 'te' %}నెలవారీ{% else %}Monthly{% endif %}</option>
+                    <option value="yearly">{% if current_lang == 'te' %}సంవత్సరానికి{% else %}Yearly{% endif %}</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="bill_due_date">{% if current_lang == 'te' %}నిర్ణీత తేదీ{% else %}Due Date{% endif %}</label>
+                <input type="date" id="bill_due_date" name="due_date" class="form-control" required>
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+                <input type="checkbox" id="is_sub_check" name="is_subscription" value="1" style="width: auto;">
+                <label for="is_sub_check" style="margin-bottom: 0;">{% if current_lang == 'te' %}ఇది పునరావృతమయ్యే సబ్‌స్క్రిప్షనా?{% else %}Is this a recurring subscription?{% endif %}</label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">
+                {% if current_lang == 'te' %}ట్రాకర్ జోడించు{% else %}Add Payment Tracker{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
